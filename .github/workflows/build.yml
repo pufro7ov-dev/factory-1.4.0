@@ -1,0 +1,23 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export
+        run: |
+          mkdir -p ~/.local/share/godot ~/.config game
+          cp -r /root/.local/share/godot/export_templates ~/.local/share/godot/
+          cp -r /root/.config/godot ~/.config/
+          unzip -o factory.zip -d game
+          cd game
+          mkdir -p build
+          godot --headless --import || true
+          godot --headless --export-debug Android build/FactoryEmpire.apk
+          test -f build/FactoryEmpire.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FactoryEmpire-APK
+          path: game/build/FactoryEmpire.apk
